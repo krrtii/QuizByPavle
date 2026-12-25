@@ -1,0 +1,574 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Quiz by pavle</title>
+<meta name="claude:search" content="2D kviz igrica na srpskom u kojoj trkač preskače poznate beogradske zgrade tačnim odgovorom. Brži odgovor nosi više poena, do 100. Administrator unosi do 10 pitanja po danu, a postoji i dnevna rang lista.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* jedna kolona: scena, pa pitanje; uvek večernji Beograd */
+:root{color-scheme:dark;--bg:#14162e;--panel:#202449;--line:#3a3f73;--fg:#f4f1ff;--mut:#a9acd4;--sun:#ffc43d;--ok:#3ecf8e;--no:#ff6b6b}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 Rubik,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+h1{margin:0;font-size:24px;font-weight:800}h2{font-size:18px;margin:0 0 8px}
+button,input{font:inherit;color:var(--fg);border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:10px 12px}
+button{cursor:pointer}button:disabled{cursor:default}
+button.go{background:var(--sun);color:#1b1630;border-color:var(--sun);font-weight:800}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+canvas{display:block;width:100%;height:300px;border-radius:12px}
+.hud{display:flex;justify-content:space-between;margin:10px 2px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.hud b{color:var(--sun)}
+.bar{height:8px;background:var(--panel);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--sun)}
+#panel{margin-top:12px}#q{font-size:19px;font-weight:600;margin:0 0 10px;overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts button{text-align:left;min-width:0;overflow-wrap:anywhere}
+.opts button.ok{background:var(--ok);color:#062b1b}.opts button.no{background:var(--no);color:#300}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+ol{padding-left:22px;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:10px;display:grid;gap:6px;min-width:0}
+fieldset input[type=text]{width:100%;box-sizing:border-box;min-width:0}
+.ans{display:flex;gap:8px;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.leaderboard{width:100%;margin:8px auto 0}
+.leaderboard>.title{text-align:center;margin:0 0 12px;font-size:18px}
+.leaderboard-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.leaderboard-box{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.leaderboard-box h2{text-align:center;margin:0 0 10px;font-size:17px}
+.leaderboard-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.leaderboard-list li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.leaderboard-list li.me{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}
+.leaderboard-list .rank{color:var(--sun);font-weight:800;text-align:center}
+.leaderboard-list .player{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leaderboard-list .score{font-weight:800;color:var(--sun);font-variant-numeric:tabular-nums}
+.leaderboard-list .time{font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums}
+.leaderboard-own{margin-top:8px;padding:9px 10px;border:1px dashed var(--sun);border-radius:10px;text-align:center;font-size:13px}
+.leaderboard-actions{display:flex;justify-content:center;margin-top:14px}
+@media(max-width:620px){.leaderboard-grid{grid-template-columns:1fr}}
+@media(max-width:480px){
+ main{padding-top:10px;padding-left:12px;padding-right:12px}
+ header{margin-bottom:8px}
+ h1{font-size:20px}
+ header button{padding:8px 10px}
+ canvas{height:220px}
+ .hud{margin:8px 2px}
+ #panel{margin-top:8px}
+ #q{font-size:17px}
+ .row#panel-row{width:100%}
+ #nick{flex:1 1 180px;min-width:0;box-sizing:border-box}
+ #panel>.row{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #panel>.row input,#panel>.row button{width:100%;box-sizing:border-box}
+ .leaderboard-box{padding:10px}
+ .leaderboard-list li{grid-template-columns:28px minmax(0,1fr) auto;padding:9px 8px}
+ .leaderboard-own{font-size:12px}
+}
+</style>
+<main>
+<header><h1>Quiz by pavle</h1><button id="adminBtn" hidden>Admin</button></header>
+<section id="game">
+  <canvas id="c" aria-label="Trkač i beogradske zgrade"></canvas>
+  <div class="hud"><span id="step">Beograd</span><span>Poeni: <b id="score">0</b></span></div>
+  <div class="bar"><i id="time"></i></div>
+  <div id="panel" aria-live="polite"></div>
+  <div id="board"></div>
+</section>
+<section id="login" hidden>
+  <form id="pform" class="row"><label for="pass">Lozinka</label><input type="password" id="pass" autocomplete="current-password"><button class="go">Uđi</button><button type="button" id="pback">Nazad</button></form>
+  <p id="pmsg" role="status"></p>
+</section>
+<section id="admin" hidden>
+  <h2>Unos pitanja</h2>
+  <p class="mut">Pitanja se automatski kombinovana iz svih kategorija. Admin unos može da zameni dnevni set, najviše 10 pitanja.</p>
+  <p class="row"><label for="day">Dan igranja</label><input type="date" id="day"></p>
+  <form id="form"><div id="list"></div>
+    <div class="row"><button type="button" id="add">Dodaj pitanje</button><button class="go">Sačuvaj pitanja</button><button type="button" id="back">Nazad na igru</button></div>
+    <p id="msg" role="status"></p>
+  </form>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const dayKey=(off=0)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Belgrade'}).format(new Date(Date.now()+off*864e5));
+const nice=d=>d.split('-').reverse().join('.')+'.';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const DEMO=[
+ {"p": "U kom delu Beograda se nalazi Hram Svetog Save?", "o": ["Na Vračaru", "Na Dorćolu", "U Zemunu", "Na Banovom brdu"], "t": 0},
+ {"p": "Koje je zvanično ime Beograđanke?", "o": ["Palata Beograd", "Palata Srbija", "Palata Albanija", "Palata Zora"], "t": 0},
+ {"p": "Pod kojim imenom je još poznata Geneks kula?", "o": ["Zapadna kapija Beograda", "Istočna kapija Beograda", "Južna kula", "Beogradska kula"], "t": 0},
+ {"p": "Koje godine je srušen stari Avalski toranj?", "o": ["1999.", "1991.", "1995.", "2003."], "t": 0},
+ {"p": "Na kom trgu ili ulici se nalazi Palata Albanija?", "o": ["Na Terazijama", "Na Slaviji", "U Nemanjinoj", "Na Studentskom trgu"], "t": 0},
+ {"p": "Kako se zovu skulpture ispred Doma Narodne skupštine?", "o": ["Igrali se konji vrani", "Vesnik pobede", "Buđenje", "Kosovka devojka"], "t": 0},
+ {"p": "Ko je autor spomenika Pobednik?", "o": ["Ivan Meštrović", "Toma Rosandić", "Petar Ubavkić", "Sreten Stojanović"], "t": 0},
+ {"p": "U kojoj tvrđavi se nalazi Kula Nebojša?", "o": ["Beogradskoj", "Petrovaradinskoj", "Smederevskoj", "Niškoj"], "t": 0},
+ {"p": "Koje godine je otvoren Hotel Moskva?", "o": ["1908.", "1878.", "1929.", "1945."], "t": 0},
+ {"p": "U kojoj opštini se nalazi Sava centar?", "o": ["Novi Beograd", "Zemun", "Stari grad", "Čukarica"], "t": 0},
+ {"p": "Kako se zove glavni trg u Beogradu?", "o": ["Trg Republike", "Slavija", "Autokomanda", "Zeleni venac"], "t": 0},
+ {"p": "Kroz koji grad Beograd deli?", "o": ["Novi Sad", "Niš", "Nema druge", "Podgorica"], "t": 2},
+ {"p": "Koji grad leži na ušću Save u Dunav?", "o": ["Beograd", "Zemun", "Novi Sad", "Kragujevac"], "t": 0},
+ {"p": "Koja reka protiče pored Beograda?", "o": ["Save i Dunav", "Morava i Ibar", "Drina i Timok", "Nišava i Toplica"], "t": 0},
+ {"p": "Kako se zove tvrđava iznad ušća Save u Dunav?", "o": ["Beogradska tvrđava", "Petrovaradinska tvrđava", "Niška tvrđava", "Golubačka tvrđava"], "t": 0},
+ {"p": "Na kojem brdu se nalazi Hram Svetog Save?", "o": ["Na Vračaru", "Na Avali", "Na Košutnjaku", "Na Banovom brdu"], "t": 0},
+ {"p": "Koja znamenita ulica povezuje centar Beograda i Slaviju?", "o": ["Kralja Milana", "Nemanjina", "Resavska", "Knez Mihailova"], "t": 0},
+ {"p": "Kako se zove pješačka ulica u centru Beograda?", "o": ["Knez Mihailova", "Bulevar kralja Aleksandra", "Kneza Miloša", "Terazije"], "t": 0},
+ {"p": "Gde se nalazi Kalemegdan?", "o": ["Iznad Beogradske tvrđave", "Na Novom Beogradu", "U Zemunskom parku", "Na Avali"], "t": 0},
+ {"p": "Koji stadion je poznat kao stadion Crvene zvezde?", "o": ["Marakana", "Gradski stadion", "Stadion JNA", "Stadion Banjica"], "t": 0},
+ {"p": "Gde se nalazi Akva Park?", "o": ["Na Novom Beogradu", "Na Dedinju", "Na Zvezdari", "Na Voždovcu"], "t": 0},
+ {"p": "Kako se zove glavna autobuska stanica u Beogradu?", "o": ["BAS", "SAŠ", "Lasta", "Autoput"], "t": 0},
+ {"p": "Koji most povezuje Stari grad i Novi Beograd preko Save?", "o": ["Brankov most", "Most na Adi", "Pancevački most", "Gazela"], "t": 0},
+ {"p": "Kako se zove most preko Ade Ciganlije?", "o": ["Most na Adi", "Brankov most", "Gazela", "Most prijateljstva"], "t": 0},
+ {"p": "Kako se zove jezero na Adi Ciganliji?", "o": ["Savsko jezero", "Ada", "Sava", "Veliko blato"], "t": 0},
+ {"p": "Koja opština graniči sa centralnim Beogradom i Zemunom?", "o": ["Novi Beograd", "Stari grad", "Palilula", "Vračar"], "t": 0},
+ {"p": "Gde se nalazi Ušće kula?", "o": ["U Novom Beogradu", "Na Dorćolu", "Na Kalemegdanu", "Na Zvezdari"], "t": 0},
+ {"p": "Kako se zove mest u Beogradu poznat po noćnom životu na reci?", "o": ["Splavovi", "Leta", "Tržnica", "Avala"], "t": 0},
+ {"p": "Koja od ovih je ulica u Beogradu?", "o": ["Knez Mihailova", "Mihajlova", "Balkanska", "Obilićeva"], "t": 0},
+ {"p": "Koje godine je počela izgradnja Hrama Svetog Save?", "o": ["1935.", "1945.", "1985.", "2000."], "t": 0},
+ {"p": "Na kojoj obali Dunava je stari centar Beograda?", "o": ["Desnoj", "Levoj", "Severnoj", "Južnoj"], "t": 0},
+ {"p": "Kako se zove aerodrom u Beogradu?", "o": ["Nikola Tesla", "Pavle", "Beograd Centar", "Sava"], "t": 0},
+ {"p": "Koja železnička stanica je glavni železnički čvor Beograda?", "o": ["Beograd Centar", "Zemun", "Topčider", "Rakovica"], "t": 0},
+ {"p": "Gde se nalazi Kula Beograđanka?", "o": ["Na Terazijama", "Na Slaviji", "Na Vračaru", "U Zemunu"], "t": 0},
+ {"p": "Kako se zove popularni park u centru Beograda?", "o": ["Tašmajdan", "Ada", "Košutnjak", "Topčider"], "t": 0},
+ {"p": "Gde se nalazi Topčider?", "o": ["Na južnom delu grada", "Na Avali", "U Zemunici", "Na Novom Beogradu"], "t": 0},
+ {"p": "Koja reka podela Beograd na Stari i Novi Beograd?", "o": ["Sava", "Morava", "Drina", "Tisa"], "t": 0},
+ {"p": "Kako se zove beogradski zoološki vrt?", "o": ["Vrt dobre nade", "Zoološki vrt Beograd", "Svet životinja", "Džungla"], "t": 0}];
+const DAILY_100=[
+ {"p":"Koji je glavni grad Australije?","o":["Sidnej","Melburn","Kanbera","Pert"],"t":2},
+ {"p":"Koja je najveća država na svetu po površini?","o":["Kina","Kanada","SAD","Rusija"],"t":3},
+ {"p":"Koja reka protiče kroz Budimpeštu?","o":["Rajna","Dunav","Sena","Temza"],"t":1},
+ {"p":"Na kom kontinentu se nalazi pustinja Sahara?","o":["Azija","Australija","Afrika","Južna Amerika"],"t":2},
+ {"p":"Koji je najmanji kontinent na svetu?","o":["Evropa","Australija","Antarktik","Južna Amerika"],"t":1},
+ {"p":"Koja država ima oblik čizme?","o":["Grčka","Španija","Portugal","Italija"],"t":3},
+ {"p":"Koji je glavni grad Kanade?","o":["Toronto","Vankuver","Otava","Montreal"],"t":2},
+ {"p":"Koje je najveće ostrvo na svetu?","o":["Madagaskar","Borneo","Grenland","Island"],"t":2},
+ {"p":"Koje more zapljuskuje obale Srbije?","o":["Jadransko","Crno","Egejsko","Nijedno"],"t":3},
+ {"p":"Koja je najduža reka na svetu?","o":["Amazon","Nil","Jangce","Misisipi"],"t":1},
+ {"p":"Koje godine je počeo Prvi svetski rat?","o":["1912.","1916.","1914.","1918."],"t":2},
+ {"p":"Ko je bio prvi rimski car?","o":["Julije Cezar","Neron","Trajan","Avgust"],"t":3},
+ {"p":"Koje godine je pao Berlinski zid?","o":["1987.","1989.","1991.","1993."],"t":1},
+ {"p":"Ko je stigao do Amerike 1492. godine?","o":["Vasko da Gama","Ferdinand Magelan","Kristifor Kolumbo","Marko Polo"],"t":2},
+ {"p":"Koja civilizacija je izgradila piramide u Gizi?","o":["Rimljani","Grci","Maje","Stari Egipćani"],"t":3},
+ {"p":"Ko je bio Napoleon Bonaparta?","o":["Engleski kralj","Francuski vojskovođa i car","Rimski senator","Španski istraživač"],"t":1},
+ {"p":"Koje godine je počeo Drugi svetski rat?","o":["1937.","1941.","1939.","1945."],"t":2},
+ {"p":"Ko je prvi čovek koji je kročio na Mesec?","o":["Jurij Gagarin","Buzz Aldrin","John Glenn","Neil Armstrong"],"t":3},
+ {"p":"Ko je bio prvi predsednik SAD?","o":["Abraham Lincoln","Thomas Jefferson","George Washington","John Adams"],"t":2},
+ {"p":"U kojoj državi se nalazio drevni grad Sparta?","o":["Italija","Egipat","Turska","Grčka"],"t":3},
+ {"p":"Koja je hemijska oznaka za zlato?","o":["Ag","Fe","Au","Go"],"t":2},
+ {"p":"Koliko kostiju ima odraslo ljudsko telo?","o":["186","206","226","246"],"t":1},
+ {"p":"Koja planeta je najbliža Suncu?","o":["Venera","Zemlja","Mars","Merkur"],"t":3},
+ {"p":"Koji gas ljudi koriste za ćelijsko disanje?","o":["Azot","Ugljen-dioksid","Kiseonik","Helijum"],"t":2},
+ {"p":"Koliko srca ima hobotnica?","o":["Jedno","Dva","Tri","Četiri"],"t":2},
+ {"p":"Koji je najveći organ ljudskog tela?","o":["Jetra","Mozak","Pluća","Koža"],"t":3},
+ {"p":"Na kojoj temperaturi voda ključa pri normalnom atmosferskom pritisku?","o":["50°C","90°C","100°C","120°C"],"t":2},
+ {"p":"Koja životinja je najveći sisar na svetu?","o":["Slon","Žirafa","Kit ubica","Plavi kit"],"t":3},
+ {"p":"Koliko hromozoma ima čovek u većini telesnih ćelija?","o":["23","44","46","48"],"t":2},
+ {"p":"Koja planeta je poznata kao Crvena planeta?","o":["Jupiter","Mars","Saturn","Neptun"],"t":1},
+ {"p":"Koliko igrača jednog fudbalskog tima je na terenu?","o":["9","10","11","12"],"t":2},
+ {"p":"U kom sportu se koristi termin „slam dunk“?","o":["Rukomet","Odbojka","Fudbal","Košarka"],"t":3},
+ {"p":"Koliko traje jedna četvrtina NBA utakmice?","o":["10 minuta","12 minuta","15 minuta","20 minuta"],"t":1},
+ {"p":"Koji teniser ima nadimak Nole?","o":["Rafael Nadal","Roger Federer","Novak Đoković","Andy Murray"],"t":2},
+ {"p":"U kom sportu se takmiči Novak Đoković?","o":["Stoni tenis","Badminton","Tenis","Skvoš"],"t":2},
+ {"p":"Koliko prstenova ima olimpijski simbol?","o":["4","5","6","7"],"t":1},
+ {"p":"Koja država je osvojila Svetsko prvenstvo u fudbalu 2022?","o":["Francuska","Brazil","Nemačka","Argentina"],"t":3},
+ {"p":"Kako se zove poznata biciklistička trka u Francuskoj?","o":["Giro d'Italia","Vuelta","Tour de France","Paris Masters"],"t":2},
+ {"p":"Koliko igrača jednog odbojkaškog tima je na terenu?","o":["5","6","7","8"],"t":1},
+ {"p":"U kom sportu se koristi izraz „hole in one“?","o":["Kriket","Bejzbol","Golf","Ragbi"],"t":2},
+ {"p":"Kako se zove čarobnjačka škola u Harry Potter filmovima?","o":["Narnija","Beauxbatons","Hogwarts","Camelot"],"t":2},
+ {"p":"Ko glumi Iron Mana u Marvel filmovima?","o":["Chris Evans","Chris Hemsworth","Mark Ruffalo","Robert Downey Jr."],"t":3},
+ {"p":"Kako se zove lav iz filma Kralj lavova?","o":["Scar","Mufasa","Simba","Timon"],"t":2},
+ {"p":"Ko glumi Jacka u filmu Titanic?","o":["Brad Pitt","Tom Cruise","Leonardo DiCaprio","Johnny Depp"],"t":2},
+ {"p":"Kako se zove grad u kojem se odvija serija La Casa de Papel?","o":["Barselona","Rim","Pariz","Madrid"],"t":3},
+ {"p":"Ko je režirao film Titanic iz 1997. godine?","o":["Steven Spielberg","Christopher Nolan","James Cameron","Ridley Scott"],"t":2},
+ {"p":"Kako se zove zeleni ogar iz animiranog filma?","o":["Hulk","Gru","Šrek","Fiona"],"t":2},
+ {"p":"Koja serija prati porodice Stark i Targaryen?","o":["Vikings","The Witcher","The Last Kingdom","Game of Thrones"],"t":3},
+ {"p":"Kako se zove glavni lik serije Breaking Bad?","o":["Jesse Pinkman","Saul Goodman","Walter White","Hank Schrader"],"t":2},
+ {"p":"Ko glumi Džokera u filmu Joker iz 2019. godine?","o":["Heath Ledger","Jared Leto","Christian Bale","Joaquin Phoenix"],"t":3},
+ {"p":"Koji bend je izveo pesmu Bohemian Rhapsody?","o":["The Beatles","Pink Floyd","Queen","ABBA"],"t":2},
+ {"p":"Ko je poznat kao kralj pop muzike?","o":["Elvis Presley","Prince","Justin Bieber","Michael Jackson"],"t":3},
+ {"p":"Iz koje države potiče grupa ABBA?","o":["Norveška","Danska","Finska","Švedska"],"t":3},
+ {"p":"Koja pevačica je poznata po pesmi Bad Romance?","o":["Rihanna","Madonna","Lady Gaga","Katy Perry"],"t":2},
+ {"p":"Koliko dirki ima standardni klavir?","o":["66","76","88","96"],"t":2},
+ {"p":"Ko je izveo pesmu Shape of You?","o":["Justin Timberlake","Shawn Mendes","Ed Sheeran","Bruno Mars"],"t":2},
+ {"p":"Gde se održava festival Coachella?","o":["Njujork","London","Madrid","Kalifornija"],"t":3},
+ {"p":"Ko je pevač poznat kao The Weeknd?","o":["Drake","Post Malone","Abel Tesfaye","Travis Scott"],"t":2},
+ {"p":"Koja pevačica je objavila album 1989?","o":["Ariana Grande","Beyoncé","Dua Lipa","Taylor Swift"],"t":3},
+ {"p":"Koji muzički žanr je nastao na Jamajci?","o":["Jazz","Blues","Reggae","Techno"],"t":2},
+ {"p":"Šta znači skraćenica CPU?","o":["Computer Personal Unit","Central Program Utility","Central Processing Unit","Computer Processing User"],"t":2},
+ {"p":"Ko je osnovao Microsoft?","o":["Steve Jobs i Steve Wozniak","Larry Page i Sergey Brin","Bill Gates i Paul Allen","Mark Zuckerberg i Eduardo Saverin"],"t":2},
+ {"p":"JavaScript je:","o":["Operativni sistem","Baza podataka","Programski jezik","Internet pregledač"],"t":2},
+ {"p":"Šta znači skraćenica URL?","o":["Universal Reading Link","User Reference Location","Uniform Resource Locator","Unified Resource Language"],"t":2},
+ {"p":"Koja kompanija proizvodi iPhone?","o":["Samsung","Microsoft","Google","Apple"],"t":3},
+ {"p":"Šta je RAM memorija?","o":["Trajna memorija","Grafička kartica","Privremena radna memorija","Procesor"],"t":2},
+ {"p":"Ko je jedan od osnivača Facebooka?","o":["Elon Musk","Jeff Bezos","Mark Zuckerberg","Bill Gates"],"t":2},
+ {"p":"Šta znači skraćenica AI?","o":["Automatic Internet","Advanced Interface","Artificial Intelligence","Active Integration"],"t":2},
+ {"p":"Koji operativni sistem razvija Google za mobilne telefone?","o":["iOS","Windows","Linux Mint","Android"],"t":3},
+ {"p":"Koliko bitova čini jedan bajt?","o":["4","8","16","32"],"t":1},
+ {"p":"Iz koje države potiče pica?","o":["Francuska","Španija","Italija","Grčka"],"t":2},
+ {"p":"Koji je glavni sastojak guacamole sosa?","o":["Krastavac","Paradajz","Limun","Avokado"],"t":3},
+ {"p":"Od koje biljke se pravi čokolada?","o":["Kafa","Vanila","Kakao","Cimet"],"t":2},
+ {"p":"Koji vitamin se najviše povezuje sa citrusnim voćem?","o":["Vitamin A","Vitamin B12","Vitamin C","Vitamin D"],"t":2},
+ {"p":"Koja država je poznata po sušiju?","o":["Kina","Tajland","Koreja","Japan"],"t":3},
+ {"p":"Koji je najskuplji začin na svetu?","o":["Cimet","Vanila","Kardamom","Šafran"],"t":3},
+ {"p":"Od kog mleka se tradicionalno pravi mocarela di bufala?","o":["Kravljeg","Kozjeg","Ovčjeg","Bivoljeg"],"t":3},
+ {"p":"Koje voće se koristi za proizvodnju vina?","o":["Jabuka","Kruška","Grožđe","Breskva"],"t":2},
+ {"p":"Od čega se pravi kafa?","o":["Listova čaja","Korenja biljaka","Prženih zrna kafe","Sušenog voća"],"t":2},
+ {"p":"Koji je glavni sastojak humusa?","o":["Pasulj","Sočivo","Grašak","Leblebija"],"t":3},
+ {"p":"Koliko planeta ima Sunčev sistem?","o":["7","8","9","10"],"t":1},
+ {"p":"Koja životinja može da menja boju kože?","o":["Slon","Kengur","Kameleon","Konj"],"t":2},
+ {"p":"Koja ptica ne može da leti i živi na Antarktiku?","o":["Orao","Labud","Flamingo","Pingvin"],"t":3},
+ {"p":"Koliko dana ima prestupna godina?","o":["364","365","366","367"],"t":2},
+ {"p":"Koja je najbrža kopnena životinja?","o":["Lav","Leopard","Antilopa","Gepard"],"t":3},
+ {"p":"Koji je najtvrđi prirodni mineral?","o":["Kvarc","Granit","Safir","Dijamant"],"t":3},
+ {"p":"Koliko strana ima šestougao?","o":["5","6","7","8"],"t":1},
+ {"p":"Koja životinja može da spava stojeći?","o":["Pas","Mačka","Konj","Zec"],"t":2},
+ {"p":"Koja je valuta Japana?","o":["Juan","Won","Dolar","Jen"],"t":3},
+ {"p":"Koliko minuta ima jedan dan?","o":["1240","1360","1440","1500"],"t":2},
+ {"p":"Koji je hemijski simbol za kalijum?","o":["Ca","P","K","Ka"],"t":2},
+ {"p":"Ko je napisao roman „Zločin i kazna“?","o":["Lav Tolstoj","Anton Čehov","Fjodor Dostojevski","Nikolaj Gogolj"],"t":2},
+ {"p":"Koji je najdublji okean na svetu?","o":["Atlantski","Indijski","Arktički","Tihi okean"],"t":3},
+ {"p":"Kako se zove proces kojim biljke pretvaraju sunčevu svetlost u hemijsku energiju?","o":["Respiracija","Fermentacija","Transpiracija","Fotosinteza"],"t":3},
+ {"p":"Koja je najmanja kost u ljudskom telu?","o":["Čekić","Nakovanj","Uzengija","Čašica"],"t":2},
+ {"p":"Koji matematičar je poznat po teoremi o pravouglom trouglu?","o":["Euklid","Arhimed","Pitagora","Njutn"],"t":2},
+ {"p":"Koje godine je osnovan Google?","o":["1995.","1996.","1998.","2000."],"t":2},
+ {"p":"Koji element ima atomski broj 6?","o":["Kiseonik","Azot","Bor","Ugljenik"],"t":3},
+ {"p":"Kako se zove nauka koja proučava zemljotrese?","o":["Meteorologija","Geografija","Seizmologija","Vulkanologija"],"t":2},
+ {"p":"Koliko stepeni iznosi zbir unutrašnjih uglova trougla u euklidskoj geometriji?","o":["90°","180°","270°","360°"],"t":1}
+];
+let db=null,isAdmin=false,backendReady=false;
+let uid=store.get('qo-user-id');
+if(!uid){uid='local-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));store.set('qo-user-id',uid)}
+
+const SUPABASE_URL='https://krnzojpbimdxolgdwxga.supabase.co';
+const SUPABASE_KEY='sb_publishable_mWRifC1ee1fxUyKjQ6LvYA_McjEkxLt';
+
+function createSupabaseDb(){
+ const base=SUPABASE_URL.replace(/\/+$/,'').replace(/\/rest\/v1$/,'');
+ async function rest(path,options={}){
+  const r=await fetch(base+'/rest/v1/'+path,{
+   ...options,
+   headers:{
+    apikey:SUPABASE_KEY,
+    Authorization:'Bearer '+SUPABASE_KEY,
+    'Content-Type':'application/json',
+    Prefer:options.prefer||'return=representation',
+    ...options.headers
+   }
+  });
+  if(!r.ok)throw new Error(await r.text());
+  if(r.status===204)return null;
+  return r.json();
+ }
+ return {
+  doc(path){
+   return {
+    async get(){
+     if(path.startsWith('pitanja/')){
+      const day=encodeURIComponent(path.slice(8));
+      const rows=await rest('questions?day=eq.'+day+'&select=*');
+      return {exists:rows.length>0,data:()=>rows.length?{lista:rows[0].lista}:{}};
+     }
+     if(path.startsWith('rang/')){
+      const id=encodeURIComponent(path.slice(5));
+      const rows=await rest('scores?nickname_key=eq.'+id+'&select=*');
+      return {exists:rows.length>0,data:()=>rows.length?rows[0]:{}};
+     }
+     return {exists:false,data:()=>({})};
+    },
+    async set(value){
+     if(path.startsWith('pitanja/')){
+      const day=path.slice(8);
+      await rest('questions?on_conflict=day',{
+       method:'POST',
+       prefer:'resolution=merge-duplicates,return=representation',
+       body:JSON.stringify([{day,lista:value.lista}])
+      });
+      return;
+     }
+     if(path.startsWith('rang/')){
+      await rest('rpc/submit_score',{
+       method:'POST',
+       prefer:'return=minimal',
+       body:JSON.stringify({
+        p_nickname_key:path.slice(5),
+        p_dan:value.dan,
+        p_ime:value.ime,
+        p_poeni:value.poeni,
+        p_fastest_ms:value.fastestMs
+       })
+      });
+     }
+    }
+   };
+  },
+  collection(name){
+   return {
+    where(field,operatorOrValue,value){
+     const filterValue=value!==undefined?value:operatorOrValue;
+     return {
+      async get(){
+       if(name==='rang'){
+        const rows=await rest('scores?'+encodeURIComponent(field)+'=eq.'+encodeURIComponent(filterValue)+'&select=*&order=poeni.desc&limit=100');
+         return {docs:rows.map(r=>({id:r.nickname_key,data:()=>({...r,poeni:Number(r.poeni)||0,fastestMs:Number(r.fastest_ms)||0})}))};
+       }
+       return {docs:[]};
+      }
+     };
+    }
+   };
+  }
+ };
+}
+
+/* ---------- scena ---------- */
+const cv=$('c'),g=cv.getContext('2d');let W=760;const H=300,GY=262,PX=80;
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;W=r.width;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const C=(x,y,r,c,half)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,half?Math.PI:0,Math.PI*2);g.fill()};
+const P=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.fill()};
+const windows=(x,y,w,h)=>{for(let i=x+5;i<x+w-6;i+=10)for(let j=y+7;j<y+h-8;j+=13)R(i,j,4,6,'#ffd97a')};
+/* svaka zgrada se crta od levog ugla x, na tlu GY */
+const B=[
+ {n:'Hram Svetog Save',w:120,d(x){R(x,GY-55,120,55,'#e9e4d8');R(x+22,GY-80,76,25,'#ddd6c6');C(x+60,GY-80,34,'#5fa88f',1);C(x+20,GY-55,17,'#5fa88f',1);C(x+100,GY-55,17,'#5fa88f',1);R(x+58,GY-126,4,14,'#ffc43d');R(x+54,GY-122,12,3,'#ffc43d');for(let i=14;i<110;i+=20)R(x+i,GY-30,8,30,'#6b5b4b')}},
+ {n:'Beograđanka',w:52,d(x){R(x,GY-155,52,155,'#4a4f66');windows(x,GY-155,52,155);R(x+24,GY-170,3,15,'#ccc')}},
+ {n:'Geneks kula',w:96,d(x){R(x,GY-148,30,148,'#8d8a86');R(x+62,GY-134,30,134,'#7d7a77');R(x+28,GY-128,36,14,'#6d6a68');C(x+77,GY-144,16,'#9b9893');windows(x,GY-148,30,148);windows(x+62,GY-134,30,134)}},
+ {n:'Avalski toranj',w:50,d(x){P([[x,GY],[x+22,GY-95],[x+28,GY-95],[x+50,GY],[x+40,GY],[x+25,GY-70],[x+10,GY]],'#d9d9e3');R(x+22,GY-140,6,48,'#d9d9e3');R(x+14,GY-112,22,16,'#8fb7d9');R(x+24,GY-168,2,30,'#ff6b6b')}},
+ {n:'Palata Albanija',w:72,d(x){R(x,GY-70,72,70,'#c9a879');R(x+18,GY-130,38,60,'#d7b787');windows(x,GY-70,72,70);windows(x+18,GY-130,38,62)}},
+ {n:'Skupština',w:120,d(x){R(x,GY-62,120,62,'#d8c7a3');P([[x+30,GY-62],[x+60,GY-84],[x+90,GY-62]],'#c4b08a');R(x+46,GY-96,28,20,'#d8c7a3');C(x+60,GY-96,17,'#5fa88f',1);for(let i=8;i<116;i+=13)R(x+i,GY-50,5,50,'#8a765a')}},
+ {n:'Pobednik',w:44,d(x){R(x+4,GY-14,36,14,'#b9b3a7');R(x+15,GY-100,14,88,'#d4cec0');R(x+9,GY-108,26,9,'#b9b3a7');R(x+18,GY-138,8,30,'#3f7d6a');C(x+22,GY-144,6,'#3f7d6a');R(x+24,GY-132,16,3,'#3f7d6a');R(x+36,GY-148,3,40,'#3f7d6a')}},
+ {n:'Kula Nebojša',w:70,d(x){R(x+6,GY-100,58,100,'#b08a6a');for(let i=6;i<62;i+=15)R(x+i,GY-112,10,12,'#b08a6a');R(x+28,GY-30,14,30,'#4b3527');R(x+18,GY-78,7,14,'#4b3527');R(x+45,GY-78,7,14,'#4b3527')}},
+ {n:'Hotel Moskva',w:96,d(x){R(x,GY-96,96,96,'#e6d9b8');R(x,GY-30,96,30,'#9a5f4a');windows(x,GY-96,96,66);P([[x,GY-96],[x+14,GY-118],[x+30,GY-96]],'#4f9a7c');P([[x+66,GY-96],[x+82,GY-118],[x+96,GY-96]],'#4f9a7c');P([[x+30,GY-96],[x+48,GY-132],[x+66,GY-96]],'#5fa88f')}},
+ {n:'Sava centar',w:120,d(x){R(x,GY-62,120,62,'#5b7fa6');R(x+14,GY-84,60,22,'#6f95bd');P([[x+74,GY-62],[x+88,GY-92],[x+114,GY-62]],'#86abd0');for(let i=6;i<118;i+=14)R(x+i,GY-58,3,52,'#cfe0f2')}}];
+let S={mode:'idle',b:0,bx:0,t0:0,qi:0,score:0,ok:false,qs:[]};
+function runner(y,run,hurt){const s=run?Math.sin(performance.now()/90)*9:4,c=hurt?'#ff6b6b':'#ffc43d';g.strokeStyle=c;g.lineWidth=5;g.lineCap='round';
+ g.beginPath();g.moveTo(PX,y-18);g.lineTo(PX-s,y);g.moveTo(PX,y-18);g.lineTo(PX+s,y);g.moveTo(PX,y-18);g.lineTo(PX+3,y-36);g.moveTo(PX+2,y-32);g.lineTo(PX+s,y-22);g.moveTo(PX+2,y-32);g.lineTo(PX-s,y-24);g.stroke();C(PX+4,y-45,8,c)}
+let scroll=0,last=0;
+function frame(now){const dt=Math.min(50,now-last)/1000;last=now;
+ const sky=g.createLinearGradient(0,0,0,GY);sky.addColorStop(0,'#2b2463');sky.addColorStop(1,'#e8806a');R(0,0,W,H,sky);C(W-70,60,22,'#ffe3a1');
+ const moving=S.mode!=='idle'&&S.mode!=='end';if(moving)scroll+=dt*60;
+ for(let i=-1;i<W/46+2;i++){const k=i+Math.floor(scroll/46),h=28+((k*37%53)+53)%53;R(i*46-scroll%46,GY-h,42,h,'#4a356b')}
+ R(0,GY,W,H-GY,'#2a2440');for(let x=-(scroll*3%60);x<W;x+=60)R(x,GY+18,26,4,'#77709b');
+ const b=B[S.b];let y=GY,hurt=false,x=S.bx;
+ if(S.mode==='ask'){const p=Math.min(1,(now-S.t0)/10000),stop=PX+90;x=S.bx=stop+(Math.max(W-b.w,stop)-stop)*(1-p);$('time').style.width=(100-p*100)+'%';if(p>=1)answer(-1)}
+ if(S.mode==='move'){const p=(now-S.t0)/1300;
+   const c0=S.from+b.w/2,c=c0+(PX-c0)*2*p;x=S.bx=c-b.w/2;
+   if(S.ok)y=GY-Math.max(0,840*p*(1-p));else hurt=p<.8&&Math.floor(now/100)%2===0;
+   if(p>=1.25){S.qi++;next()}}
+ if(moving){b.d(x);g.fillStyle='#fff';g.font='600 13px Rubik,sans-serif';g.textAlign='center';g.fillText(b.n,x+b.w/2,GY+36)}
+ runner(y,moving&&y===GY,hurt);
+ if(S.ime&&S.mode!=='idle'){g.fillStyle='#fff';g.font='800 14px Rubik,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillText(String(S.ime).slice(0,10),PX+4,y-62,120);g.textBaseline='alphabetic'}
+ requestAnimationFrame(frame)}
+
+/* ---------- igra ---------- */
+async function loadSet(day){
+ if(db){const s=await db.doc('pitanja/'+day).get();return s.exists?s.data().lista:null}
+ return store.get('qo-pitanja-'+day)}
+function seededRandom(seed){
+ let value=2166136261;
+ for(let i=0;i<seed.length;i++)value=Math.imul(value^seed.charCodeAt(i),16777619);
+ return()=>{value+=0x6D2B79F5;let t=value;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
+}
+function generateDailySet(day){
+ const rand=seededRandom(day);
+ let pool;
+ const scheduledDay=Array.from({length:10},(_,i)=>i+1).findIndex(offset=>day===dayKey(offset));
+ if(scheduledDay>=0){
+  pool=[];
+  for(let category=0;category<10;category++){
+   const categoryQuestions=DAILY_100.slice(category*10,category*10+10).map(q=>({...q,o:[...q.o]}));
+   const categoryOffset=Math.floor(rand()*10);
+   const questionIndex=(scheduledDay+categoryOffset)%10;
+   pool.push(categoryQuestions[questionIndex]);
+  }
+  for(let i=pool.length-1;i>0;i--){
+   const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+ }else{
+  pool=[...DEMO];
+ }
+ for(let i=pool.length-1;i>0;i--){
+  const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];
+ }
+ return pool.slice(0,10).map(q=>{
+  const answers=q.o.map((text,index)=>({text,ok:index===q.t}));
+  for(let i=answers.length-1;i>0;i--){
+   const j=Math.floor(rand()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]];
+  }
+  return {p:q.p,o:answers.map(answer=>answer.text),t:answers.findIndex(answer=>answer.ok)};
+ });
+}
+async function todaysSet(){
+ const day=dayKey();
+ try{
+  const l=await loadSet(day);
+  if(l&&l.length)return{day,lista:l.slice(0,10),demo:false};
+ }catch{}
+ const local=store.get('qo-daily-'+day);
+ if(local&&Array.isArray(local)&&local.length===10)return{day,lista:local,demo:false};
+ const lista=generateDailySet(day);
+ store.set('qo-daily-'+day,lista);
+ if(db)db.doc('pitanja/'+day).set({lista}).catch(()=>{});
+ return{day,lista,demo:false}}
+function nicknameId(day,ime){
+ const normalized=String(ime).trim().toLocaleLowerCase('sr-RS');
+ return 'nick-'+day+'-'+encodeURIComponent(normalized).replace(/%/g,'').slice(0,80);
+}
+function home(){
+ S.mode='idle';$('time').style.width='100%';$('score').textContent=0;$('step').textContent='Beograd';
+ const name=el('input',{id:'nick',placeholder:'Tvoj nadimak',maxLength:10,value:String(store.get('qo-ime')||'').slice(0,10)});
+ const start=el('button',{className:'go',textContent:'Kreni'});
+ start.onclick=async()=>{start.disabled=true;const ime=name.value.trim().slice(0,10)||'Igrač';store.set('qo-ime',ime);
+  const set=await todaysSet();
+  if(set.error){start.disabled=false;$('panel').append(el('p',{textContent:'Pitanja nisu učitana. Proveri internet i pritisni Kreni ponovo.'}));return}
+  const ranked=true;
+  const nicknameKey=nicknameId(set.day,ime);
+  try{
+   const old=db?(await db.doc('rang/'+nicknameKey).get()).data():store.get('qo-rez-'+nicknameKey);
+   if(old&&old.dan===set.day){
+    start.disabled=true;
+    name.disabled=true;
+    $('panel').replaceChildren(el('p',{textContent:'Već si odigrao danas.'}),el('div',{className:'leaderboard-actions'},el('button',{className:'go',textContent:'Prikaži top listu',onclick:()=>showLeaderboard(set.day)})));
+    await showLeaderboard(set.day,nicknameKey,ime);
+    return;
+   }
+  }catch{}
+  Object.assign(S,{qs:set.lista,day:set.day,demo:set.demo,ranked,ime,nicknameKey,qi:0,score:0,fastestMs:null});next()};
+ $('panel').replaceChildren(el('p',{textContent:'Zgrada ti ide u susret. Odgovori tačno i preskoči je. Imaš 10 sekundi, a brži odgovor nosi više poena (najviše 100).'}),el('div',{className:'row'},name,start))}
+let chain=Promise.resolve();
+function save(){
+ if(!S.ranked)return;
+ const v={dan:S.day,poeni:S.score,ime:S.ime,fastestMs:S.fastestMs};
+ const nicknameKey=S.nicknameKey||nicknameId(S.day,S.ime);
+ store.set('qo-rez-'+nicknameKey,v);
+ const key='qo-top-'+S.day,rows=store.get(key)||[];
+ const next=[...rows.filter(r=>r.id!==nicknameKey),{id:nicknameKey,ime:S.ime,poeni:S.score,fastestMs:S.fastestMs,dan:S.day}]
+  .sort((a,b)=>b.poeni-a.poeni);
+ store.set(key,next);
+ if(db)chain=chain.then(()=>db.doc('rang/'+nicknameKey).set(v)).catch(()=>{});
+}
+function next(){
+ if(S.qi>=S.qs.length)return end();
+ const q=S.qs[S.qi];S.b=S.qi%B.length;S.opts=q.o.map((t,i)=>({t,ok:i===q.t})).sort(()=>Math.random()-.5);
+ S.bx=W;S.t0=performance.now();S.mode='ask';
+ $('step').textContent=`Pitanje ${S.qi+1}/${S.qs.length}${S.demo?' (probna pitanja)':S.ranked?'':' (vežba)'}`;
+ $('panel').replaceChildren(el('p',{id:'q',textContent:q.p}),el('div',{className:'opts'},...S.opts.map((o,i)=>el('button',{textContent:`${i+1}. ${o.t}`,onclick:()=>answer(i)}))),el('p',{id:'fb',className:'mut',textContent:''}));
+ board(false)}
+function answer(i){
+ if(S.mode!=='ask')return;const ms=performance.now()-S.t0;
+ S.ok=ms<10000&&i>=0&&S.opts[i].ok;
+ const pts=S.ok?Math.round(100-90*Math.max(0,ms-1000)/9000):0;
+ S.score+=pts;$('score').textContent=S.score;
+ if(S.ok){const elapsed=Math.max(0,Math.round(ms));if(S.fastestMs==null||elapsed<S.fastestMs)S.fastestMs=elapsed}
+ document.querySelectorAll('.opts button').forEach((btn,k)=>{btn.disabled=true;if(S.opts[k].ok)btn.className='ok';else if(k===i)btn.className='no'});
+ $('fb').textContent=S.ok?`Tačno, +${pts} poena`:i<0?'Vreme je isteklo':'Netačno';
+ S.from=S.bx;S.t0=performance.now();S.mode='move'}
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&/^[1-4]$/.test(e.key))answer(e.key-1)});
+function end(){
+ S.mode='end';$('time').style.width='0';
+ save();
+ chain.then(()=>showLeaderboard(S.day));}
+
+async function showLeaderboard(day,currentNicknameKey=null,currentNickname=null){
+ S.mode='end';
+ let rows=[];
+ let remoteLoaded=false;
+ try{
+  if(db){
+   const s=await db.collection('rang').where('dan','==',day).get();
+   rows=s.docs.map(d=>({id:d.id,...d.data()}));
+   remoteLoaded=true;
+  }
+ }catch{}
+ if(!db&&(!rows.length)){
+  rows=(store.get('qo-top-'+day)||[]).map(r=>({...r}));
+ }
+ rows=rows.map(r=>({id:r.id||'',ime:String(r.ime||'Igrač').slice(0,10),poeni:Number(r.poeni)||0,fastestMs:Number(r.fastestMs??r.fastest_ms)||0}));
+
+ const currentName=String(currentNickname||S.ime||store.get('qo-ime')||'Igrač').slice(0,10);
+ const currentId=currentNicknameKey||S.nicknameKey||nicknameId(day,currentName);
+ const existing=rows.find(r=>r.id===currentId||String(r.ime).trim().toLocaleLowerCase('sr-RS')===currentName.trim().toLocaleLowerCase('sr-RS'));
+ const current=existing||((Number(S.score)>0||Number(S.fastestMs)>0)?{id:currentId,ime:currentName,poeni:Number(S.score)||0,fastestMs:Number(S.fastestMs)||0}:null);
+ if(current){
+  rows=[...rows.filter(r=>r.id!==currentId&&String(r.ime).trim().toLocaleLowerCase('sr-RS')!==currentName.trim().toLocaleLowerCase('sr-RS')),current];
+ }
+
+ const scoreRows=[...rows].sort((a,b)=>b.poeni-a.poeni);
+ const scoreItems=scoreRows.slice(0,10).map((r,i)=>el('li',{className:r.id===currentId?'me':''},
+  el('span',{className:'rank',textContent:`${i+1}.`}),
+  el('span',{className:'player',textContent:r.ime}),
+  el('span',{className:'score',textContent:`${r.poeni} poena`})));
+ const ownScoreRank=scoreRows.findIndex(r=>r.id===currentId)+1;
+ const ownOutsideScores=ownScoreRank>10?el('div',{className:'leaderboard-own',textContent:`Tvoj plasman po poenima: ${ownScoreRank}. mesto — ${current.poeni} poena`}):null;
+
+ const speedRows=[...rows].filter(r=>r.fastestMs>0).sort((a,b)=>a.fastestMs-b.fastestMs);
+ const speedItems=speedRows.slice(0,10).map((r,i)=>el('li',{className:r.id===currentId?'me':''},
+  el('span',{className:'rank',textContent:`${i+1}.`}),
+  el('span',{className:'player',textContent:r.ime}),
+  el('span',{className:'time',textContent:`${r.fastestMs} ms`})));
+ const ownSpeedRank=speedRows.findIndex(r=>r.id===currentId)+1;
+ const ownOutsideSpeed=ownSpeedRank>10?el('div',{className:'leaderboard-own',textContent:`Tvoj plasman po brzini: ${ownSpeedRank}. mesto — ${current.fastestMs} ms`}):null;
+
+ $('board').replaceChildren();
+ const scoreBoxContent=[el('h2',{textContent:'Po poenima'}),el('ol',{className:'leaderboard-list'},...scoreItems)];
+ if(ownOutsideScores)scoreBoxContent.push(ownOutsideScores);
+ const speedBoxContent=[el('h2',{textContent:'Najbrži odgovor'}),el('ol',{className:'leaderboard-list'},...speedItems)];
+ if(ownOutsideSpeed)speedBoxContent.push(ownOutsideSpeed);
+ const leaderboardContent=[
+  el('h2',{className:'title',textContent:'Top 10 · '+nice(day)}),
+  el('div',{className:'leaderboard-grid'},
+   el('section',{className:'leaderboard-box'},...scoreBoxContent),
+   el('section',{className:'leaderboard-box'},...speedBoxContent)),
+  el('p',{className:'mut',textContent:db?(remoteLoaded?'Podaci: Supabase baza':'Podaci: Supabase trenutno nedostupan'):'Podaci: lokalna baza'}),
+  el('p',{className:'mut',textContent:'Svaki nickname može da se takmiči samo jednom dnevno.'}),
+  el('div',{className:'leaderboard-actions'},el('button',{className:'go',textContent:'Nazad',onclick:()=>{home();board(true)}}))];
+ $('panel').replaceChildren(el('section',{className:'leaderboard'},...leaderboardContent));
+}
+async function board(show){
+ $('board').replaceChildren();
+}
+
+/* ---------- admin ---------- */
+let loaded=false;
+function card(q={p:'',o:['','','',''],t:0}){
+ if($('list').children.length>=10)return;
+ const id='g'+Math.random().toString(36).slice(2);
+ const f=el('fieldset',{},el('input',{type:'text',className:'p',placeholder:'Pitanje',value:q.p,maxLength:200}),
+  ...[0,1,2,3].map(i=>el('label',{className:'ans'},el('input',{type:'radio',name:id,checked:q.t===i,ariaLabel:'Tačan odgovor'}),el('input',{type:'text',className:'o',placeholder:'Odgovor '+(i+1),value:q.o[i]||'',maxLength:80}))),
+  el('button',{type:'button',textContent:'Ukloni',onclick:()=>{f.remove();$('add').disabled=false}}));
+ $('list').append(f);$('add').disabled=$('list').children.length>=10}
+async function openDay(){
+ loaded=false;$('list').replaceChildren();$('msg').textContent='Učitavam…';const d=$('day').value;
+ try{const l=await loadSet(d);if(d!==$('day').value)return;$('list').replaceChildren();(l&&l.length?l:[undefined]).forEach(q=>card(q));$('add').disabled=$('list').children.length>=10;loaded=true;$('msg').textContent=''}
+ catch{$('msg').textContent='Nije učitano. Izaberi datum ponovo.'}}
+$('day').onchange=openDay;$('add').onclick=()=>card();
+const HASH='cd2825c2666fd5919ce576a3bfa8c9f1bb61e59dd81ae3b7ff134b3547042f1a';let unlocked=false;
+function openAdmin(){$('login').hidden=true;$('game').hidden=true;$('admin').hidden=false;$('day').value=dayKey(1);openDay()}
+$('adminBtn').onclick=()=>{S.mode='idle';if(unlocked)return openAdmin();$('game').hidden=true;$('admin').hidden=true;$('login').hidden=false;$('pmsg').textContent='';$('pass').focus()};
+$('pform').onsubmit=async e=>{e.preventDefault();
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('pass').value));
+ if([...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')!==HASH){$('pmsg').textContent='Pogrešna lozinka.';return}
+ unlocked=true;$('pass').value='';openAdmin()};
+$('pback').onclick=()=>$('back').onclick();
+$('back').onclick=()=>{$('login').hidden=true;$('admin').hidden=true;$('game').hidden=false;size();home();board(true)};
+$('form').onsubmit=async e=>{e.preventDefault();if(!loaded)return;
+ const lista=[...$('list').children].map(f=>({p:f.querySelector('.p').value.trim(),o:[...f.querySelectorAll('.o')].map(i=>i.value.trim()),t:[...f.querySelectorAll('[type=radio]')].findIndex(r=>r.checked)}));
+ if(lista.some(q=>!q.p||q.o.some(o=>!o)||q.t<0)){$('msg').textContent='Popuni pitanje i sva 4 odgovora i označi tačan.';return}
+ const d=$('day').value;if(!d){$('msg').textContent='Izaberi datum.';return}
+ try{if(db)await db.doc('pitanja/'+d).set({lista});else if(!store.set('qo-pitanja-'+d,lista))throw 0;
+  $('msg').textContent=`Sačuvano: ${lista.length} za ${nice(d)}`}catch{$('msg').textContent=isAdmin?'Čuvanje nije uspelo. Pokušaj ponovo.':'Čuvanje radi samo kad si prijavljen kao vlasnik ili urednik igre.'}};
+
+/* ---------- start ---------- */
+size();home();requestAnimationFrame(frame);
+(async()=>{
+ if(SUPABASE_URL&&SUPABASE_KEY){
+  db=createSupabaseDb();
+  isAdmin=false;
+ }else if(!window.claude?.use){
+  isAdmin=true;
+ }else{
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;
+  if(u){uid=await u.id();isAdmin=await u.canEdit()}
+ }
+ $('adminBtn').hidden=!db&&!isAdmin;
+ if(db)$('adminBtn').hidden=!isAdmin&&!SUPABASE_URL;
+ board(true)})();
+</script>
+
+</body></html>
