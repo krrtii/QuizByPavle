@@ -32,3 +32,7 @@ If no questions are available for a given day, the game selects them from the bu
 | `index.html` | Complete application |
 | `supabase.sql` | Tables, access rules, and the `submit_score` function |
 | `netlify.toml` | Publishing configuration |
+
+---
+
+&copy; 2026 [Quiz by pavle](https://www.instagram.com/_pericpavle/)
