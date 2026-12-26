@@ -1,19 +1,35 @@
 # Quiz by pavle
 
-A Serbian daily 2D quiz. Enter a nickname, choose a city, and jump over its famous buildings by answering correctly.
+A Serbian daily 2D quiz built as a single-page, canvas-based web app. Enter a nickname, choose a city, and help the runner jump over famous landmarks by answering questions correctly.
 
 ## How to Play
 
-1. Enter a nickname (up to 10 characters).
-2. Choose a city: **Belgrade** (Novak Đoković), **Zagreb** (Luka Modrić), or **Sarajevo** (Edin Džeko).
-3. Answer questions, up to 10 per day. Each question has a 10-second time limit. You can click an answer or press keys 1–4.
+1. Enter a nickname of up to 10 characters.
+2. Choose one of six cities:
+   - Beograd (Nikola Tesla)
+   - Zagreb (Luka Modrić)
+   - Sarajevo (Edin Džeko)
+   - Madrid (Carlos Alcaraz)
+   - Pariz (Kylian Mbappé)
+   - Rim (Julius Caesar)
+3. Answer up to 10 questions per day. Each question has a 10-second limit.
 
-- A correct answer in the first second earns 100 points, then the value gradually decreases to 10.
-- An incorrect answer or an expired timer earns 0 points.
-- Each nickname can play once per day. The day is determined according to the Central European time zone.
-- All players receive the same set of questions on the same day, regardless of city.
+- Click an answer or press keys **1–4**.
+- A correct answer earns up to 100 points. The value starts at 100 and gradually decreases to 10 after the first second.
+- An incorrect answer or expired timer earns 0 points.
+- Each nickname can play once per Central European day (`Europe/Belgrade`).
+- Every player receives the same set of questions on a given day, regardless of the selected city.
+- The game stores a local copy of pending scores and retries submission the next time the app loads.
 
-There are three daily Top 10 lists: points, fastest correct answer, and streak (consecutive days played).
+## Leaderboards
+
+The page displays three Top 10 lists:
+
+- **Top points**: highest total score for the current day
+- **Fastest answers**: shortest fastest-correct-answer time
+- **Streak**: consecutive days on which the nickname has played
+
+If a score is outside the visible Top 10, the player's own position is shown below the relevant list.
 
 ## Admin
 
@@ -23,14 +39,17 @@ If no questions are available for a given day, the game selects them from the bu
 
 ## Technology
 
-- A single `index.html` file (HTML, CSS, JavaScript, and canvas), with no build step
-- [Supabase](https://supabase.com) for questions and results
-- Netlify for hosting (TEST)
+- Vanilla HTML, CSS, JavaScript, and Canvas
+- Supabase REST API and PostgreSQL functions
+- Responsive layout with support for reduced-motion preferences
+- Netlify hosting
+- Optional Telegram notifications
 
 | File | Purpose |
 |---|---|
 | `index.html` | Complete application |
-| `supabase.sql` | Tables, access rules, and the `submit_score` function |
+| `supabase.sql` | Questions, scores, access rules, and `submit_score` |
+| `supabase-telegram.sql` | Optional Telegram notifications and IP/nickname checks |
 | `netlify.toml` | Publishing configuration |
 
 ---
