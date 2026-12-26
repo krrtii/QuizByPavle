@@ -114,7 +114,7 @@ fieldset input[type=text]{width:100%;box-sizing:border-box;min-width:0}
  .opts{grid-template-columns:1fr}
 }
 </style>
-<canvas id="homeArt" role="img" aria-label="Planeta Zemlja sa znamenitostima Evrope i sportistima" hidden></canvas>
+<canvas id="homeArt" role="img" aria-label="Planeta Zemlja sa znamenitostima Evrope i likovima iz igre" hidden></canvas>
 <main>
 <header><h1>Quiz by pavle</h1><button id="adminBtn">Admin</button></header>
 <section id="game">
@@ -398,7 +398,7 @@ const LIKOVI={
  alcaraz:{skin:'#d9a37a',hair:'#22150e',shirt:'#d7232f',short:'#f4f4f4',sock:'#fff',shoe:'#ffd23f'},
  mbappe:{skin:'#8a5636',hair:'#140f0c',shirt:'#21398c',short:'#f7f7f7',sock:'#d7232f',shoe:'#3ecf8e'},
  cezar:{skin:'#e3ad86',hair:'#8d8a85',shirt:'#f7f4ea',short:'#f7f4ea',sock:'',shoe:'#8a5a2b'}};
-function hero(x,y,who,run,hurt){
+function hero(x,y,who,run,hurt,noNum){
  const t=performance.now()/90,s=run?Math.sin(t)*10:5,K=LIKOVI[who],skin=K.skin;
  g.save();if(hurt)g.globalAlpha=.4;
  const leg=dx=>{const kx=x+dx*.5+2,ky=y-15;line([[x,y-31],[kx,ky],[x+dx,y-3]],skin,6);
@@ -415,7 +415,7 @@ function hero(x,y,who,run,hurt){
  if(who==='alcaraz'){box(x-11,y-57,22,4,'#ffc43d');box(x-11,y-42,22,4,'#ffc43d')}
  if(who==='mbappe'){line([[x-4,y-57],[x+1,y-51],[x+6,y-57]],'#f7f7f7',2.5);C(x+6,y-50,2.4,'#ffc43d')}
  const num={modric:'10',dzeko:'11',mbappe:'10'}[who];
- if(num){g.font='800 12px Rubik,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle=who==='modric'?'#fff':'#0e2a63';g.strokeText(num,x-3,y-38);g.fillStyle=who==='modric'?'#14234d':'#fff';g.fillText(num,x-3,y-38)}
+ if(num&&!noNum){g.font='800 12px Rubik,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle=who==='modric'?'#fff':'#0e2a63';g.strokeText(num,x-3,y-38);g.fillStyle=who==='modric'?'#14234d':'#fff';g.fillText(num,x-3,y-38)}
  if(who==='tesla'){P([[x-11,y-34],[x-16,y-18],[x-4,y-30]],K.shirt);P([[x-1,y-57],[x+10,y-57],[x+5,y-42]],'#fff');P([[x+1,y-55],[x+5,y-52.5],[x+1,y-50]],'#111');P([[x+9,y-55],[x+5,y-52.5],[x+9,y-50]],'#111');C(x+5,y-52.5,1.6,'#111');for(const j of[40,34])C(x+5,y-j,1.3,'#c9b383')}
  else if(who==='cezar'){P([[x-11,y-32],[x+11,y-32],[x+15,y-17],[x-13,y-17]],K.shirt);for(const i of[-6,1,8])line([[x+i,y-30],[x+i+1,y-19]],'#d5cfbd',1.2);line([[x-8,y-54],[x+3,y-44],[x+9,y-31],[x+10,y-20]],'#8b2a86',5);box(x-13,y-19,28,3,'#e9b62f');box(x-11,y-34,22,3,'#e9b62f');C(x-8,y-54,3,'#e9b62f')}
  else box(x-11,y-32,22,6,K.short);
@@ -530,31 +530,10 @@ function frame(now){const dt=Math.min(50,now-last)/1000;last=now;
  if(S.ime&&S.mode!=='idle'){g.fillStyle='#fff';g.font='800 14px Rubik,sans-serif';g.textAlign='center';g.fillText(S.ime,PX+4,Math.max(16,y-86),120)}
  requestAnimationFrame(frame)}
 
-/* ---------- početni ekran: planeta sa znamenitostima Evrope i sportisti ---------- */
-/* izmišljeni sportisti, samo za početnu stranu */
-function athlete(x,y,a){
- const t=performance.now()/90,skin=a.skin,hx=x+2,hy=y-70;
- const leg=dx=>{line([[x,y-31],[x+dx,y-3]],skin,6);line([[x,y-31],[x+dx*.5,y-17]],a.short,9);line([[x+dx-1,y-2],[x+dx+6,y-2]],a.shoe,5)};
- const arm=(o,hand)=>{line([[x+o,y-52],[x+o+(hand[0]-o)*.5+2,y-41],[x+hand[0],y+hand[1]]],skin,5);line([[x+o,y-52],[x+o+(hand[0]-o)*.25,y-46]],a.shirt,7)};
- const front=a.prop==='box'?[20,-54]:a.prop==='volley'?[17,-66]:[18,-40];
- leg(-6);arm(-7,a.prop==='box'?[9,-60]:[-13,-36]);leg(7);
- if(a.style==='pony')line([[hx-9,hy-6],[hx-18,hy+2],[hx-17,hy+14]],a.hair,7);
- if(a.style==='long')P([[hx-13,hy-6],[hx-17,hy+19],[hx-3,hy+15],[hx,hy-8]],a.hair);
- box(x-10,y-57,20,28,a.shirt);box(x-10,y-32,20,6,a.short);box(x-10,y-47,20,3,a.trim);
- box(hx-4,hy+8,8,7,skin);C(hx,hy,12,skin);
- C(hx,hy-4,12.4,a.hair,1);box(hx-12,hy-5,4,a.style==='short'?6:10,a.hair);
- if(a.style==='bun')C(hx-8,hy-15,6,a.hair);
- C(hx+3,hy-1,1.6,'#222');C(hx+9,hy-1,1.6,'#222');line([[hx+4,hy+6],[hx+9,hy+5]],'#8f4a3c',1.6);
- arm(6,front);
- if(a.prop==='box'){C(x+22,y-55,7,'#d63b3b');C(x+10,y-62,6,'#b72f2f')}
- if(a.prop==='basket'){const by=y-30-Math.abs(Math.sin(t/3))*12;C(x+23,by,8,'#e8792b');line([[x+15,by],[x+31,by]],'#5a2a12',1);line([[x+23,by-8],[x+23,by+8]],'#5a2a12',1)}
- if(a.prop==='volley'){const by=y-78-Math.abs(Math.sin(t/4))*10;C(x+21,by,8,'#fff');line([[x+14,by-3],[x+21,by+1],[x+28,by-4]],'#2f5fc4',2);line([[x+21,by+1],[x+20,by+8]],'#ffc43d',2)}
- if(a.prop==='medal'){line([[x-5,y-57],[x+1,y-46],[x+7,y-57]],'#d63b3b',2);C(x+1,y-43,4.5,'#ffc43d')}}
-const EXTRAS=[
- {prop:'basket',style:'short',skin:'#9a6440',hair:'#17110d',shirt:'#7b3fb5',short:'#7b3fb5',trim:'#ffc43d',shoe:'#fff'},
- {prop:'volley',style:'bun',skin:'#efc09a',hair:'#8a3f22',shirt:'#128c8c',short:'#14233f',trim:'#fff',shoe:'#fff'},
- {prop:'medal',style:'pony',skin:'#c98d62',hair:'#1d130e',shirt:'#3ecf8e',short:'#14233f',trim:'#14233f',shoe:'#ff6b6b'},
- {prop:'box',style:'short',skin:'#e5ab82',hair:'#5b3a20',shirt:'#c9343f',short:'#222838',trim:'#fff',shoe:'#222'}];
+/* ---------- početni ekran: planeta sa znamenitostima Evrope i likovi iz igre ---------- */
+/* na planeti su uvek samo ovi likovi; novi grad se ne dodaje sam
+   [lik, x, y, veličina, gleda (1 desno, -1 levo), poza] — poređani od zadnjih ka prednjim */
+const HOME=[['cezar',56,-44,.84,-1],['mbappe',-60,-24,.86,1,'jump'],['modric',-8,42,.9,1,'run'],['tesla',88,44,.92,-1],['alcaraz',-68,98,.96,1,'run'],['dzeko',40,124,.98,-1]];
 /* znamenitosti: svaka se crta sa osnovom u (0,0), nagore je minus */
 const fromCity=(b,k)=>()=>{g.scale(k,k);g.translate(-b.w/2,-GY);b.d(0)};
 const ell=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
@@ -607,8 +586,9 @@ function drawHome(){
  const shade=g.createRadialGradient(-55,-65,40,0,0,GLOBE);shade.addColorStop(0,'rgba(255,255,255,.14)');shade.addColorStop(.7,'rgba(0,0,0,0)');shade.addColorStop(1,'rgba(3,20,60,.38)');R(-GLOBE,-GLOBE,GLOBE*2,GLOBE*2,shade);
  g.restore();g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,GLOBE,0,7);g.stroke();
  const at=(x,y,z,draw)=>{ell(x,y+2,20*z,5*z,'rgba(0,0,0,.28)');g.save();g.translate(x,y);g.scale(z,z);g.translate(-x,-y);draw();g.restore()};
- EXTRAS.forEach((a,i)=>{const x=[-108,-40,40,108][i],y=i%3?34:46;at(x,y,.72,()=>{if(x>0){g.translate(x*2,0);g.scale(-1,1)}athlete(x,y,a)})});
- Object.values(CITIES).forEach((c,i)=>{const x=(i-1)*74-6,y=i===1?122:112;at(x,y,.95,()=>hero(x,y,c.hero,false,false,true))});
+ HOME.forEach(([who,x,y,z,dir,pose])=>{
+  const jump=pose==='jump'&&!calm?Math.max(0,Math.sin(performance.now()/330))*22:0;
+  at(x,y,z,()=>{if(dir<0){g.translate(x*2,0);g.scale(-1,1)}hero(x,y-jump,who,pose==='run'&&!calm,false,true)})});
  g=main}
 
 
@@ -643,6 +623,8 @@ function home(){
 /* ko je danas već igrao pod tim nadimkom ide pravo na rezultate */
 async function enter(button,msg){
  const token=view;button.disabled=true;msg.className='mut';msg.textContent='Proveravam…';
+ /* beleži ime za Telegram upozorenje; igra radi i ako ovo ne uspe */
+ rest('rpc/prijava',{method:'POST',prefer:'return=minimal',body:JSON.stringify({p_ime:S.ime})}).catch(()=>{});
  await loadScores();if(token!==view)return;
  playedToday(S.ime)?results():cities()}
 function results(){
